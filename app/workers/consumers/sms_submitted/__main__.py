@@ -38,7 +38,7 @@ def main(
                 sms_sent_producer.publish_message(sms)
                 # commit the message on success
                 sms_submitted_consumer.commit()
-        except Exception as exc:
+        except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.error(f"{log_prefix} failed to consume message: {exc}", exc)
             # TODO: report errors to monitoring tool
 
