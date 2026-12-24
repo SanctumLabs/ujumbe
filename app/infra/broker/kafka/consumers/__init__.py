@@ -5,7 +5,6 @@ from typing import Optional, List, Any
 import socket
 from abc import abstractmethod, ABCMeta
 from confluent_kafka import Consumer, OFFSET_BEGINNING, TopicPartition, Message
-from app.infra.logger import log as logging
 from app.infra.logger import log as logger
 from ..config import KafkaConsumerConfig
 
@@ -50,6 +49,7 @@ class KafkaConsumer(metaclass=ABCMeta):
         """
         raise NotImplementedError("Not Yet Implemented")
 
+    # pylint: disable-next=keyword-arg-before-vararg
     def commit(self, message: Optional[Message] = None, *args, **kwargs) -> Optional[List[TopicPartition]]:
         """
         Convenience method to commit a message once done processing
@@ -73,6 +73,7 @@ class KafkaConsumer(metaclass=ABCMeta):
             logger.error(f"{self.name}> Failed to commit message {message}. {exc}")
             raise exc
 
+    # pylint: disable-next=keyword-arg-before-vararg
     def commit_async(self, message: Optional[Message] = None, *args, **kwargs) -> None:
         """
         Convenience method to asynchronously commit a message once done processing
@@ -108,7 +109,7 @@ class KafkaConsumer(metaclass=ABCMeta):
             consumer: Consumer application
             partitions: list of topic partitions
         """
-        logging.warning(f"{__name__} Resetting offset on consumer for partitions: {partitions} ...")
+        logger.warning(f"{__name__} Resetting offset on consumer for partitions: {partitions} ...")
         for p in partitions:
             p.offset = OFFSET_BEGINNING
         consumer.assign(partitions)

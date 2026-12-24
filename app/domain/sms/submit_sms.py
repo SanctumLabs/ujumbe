@@ -27,4 +27,4 @@ class SubmitSmsService(Service):
             self.producer.publish_message(sms)
         except Exception as e:
             logger.error(f"SubmitSmsService> Failed to submit sms. Err: {e}", e)
-            raise SubmitSmsException("Failed to submit sms")
+            raise SubmitSmsException("Failed to submit sms") from e
