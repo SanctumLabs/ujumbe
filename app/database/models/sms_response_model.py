@@ -34,7 +34,7 @@ class SmsResponse(BaseModel):
     )
     date_sent = Column(
         DateTime(timezone=True),
-        nullable=False,
+        nullable=True,
         comment="Date and time in GMT that resource was sent",
     )
     date_updated = Column(

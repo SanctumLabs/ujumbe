@@ -34,10 +34,11 @@ class KafkaProtobufDeserializer:
         """
         try:
             if message:
-                log.info(f"ProtobufDeserializer> deserializing message...")
+                log.info("ProtobufDeserializer> deserializing message...")
                 return self.deserializer(data=message.value(),
                                          ctx=SerializationContext(topic=message.topic(), field=MessageField.VALUE))
-            log.warning(f"ProtobufDeserializer> message is none, skipping deserialization...")
+            log.warning("ProtobufDeserializer> message is none, skipping deserialization...")
+            return None
         except Exception as exc:
             log.error(f"ProtobufDeserializer> Failed to deserialize message {message} from protobuf. Err: {exc}")
             raise exc
