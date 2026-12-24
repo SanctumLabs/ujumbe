@@ -2,8 +2,9 @@
 Contains SMS client wrapper for interacting with a 3rd Party SMS Client system.
 """
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from uuid import uuid4
 from twilio.rest import Client
-from faker import Faker
 from app.infra.logger import log as logger
 from app.domain.entities.sms import Sms
 from .exceptions import SmsClientException
@@ -38,7 +39,8 @@ class SmsClient:
         self._messaging_service_sid = params.messaging_service_sid
         self._account_sid = params.account_sid
         self._auth_token = params.auth_token
-        self.twilio_client = Client(params.account_sid, params.auth_token)
+        # Twilio refuses to build a client without credentials, which are not needed while the client is disabled
+        self.twilio_client = Client(params.account_sid, params.auth_token) if params.enabled else None
 
     def send(self, sms: Sms) -> SmsResponseDto:
         """
@@ -95,19 +97,19 @@ class SmsClient:
                 )
             except Exception as e:
                 logger.error(f"{self.name}> Failed to send sms {sms} with error {e}", e)
-                raise SmsClientException(f"Failed to send sms message {sms} with exception: {e}")
+                raise SmsClientException(f"Failed to send sms message {sms} with exception: {e}") from e
         else:
             logger.info(f"{self.name}> client has been disabled. Not sending sms {sms}")
 
-            fake = Faker()
-            fake_sid = fake.uuid4()
+            fake_sid = f"SM{uuid4().hex}"
 
             api_version = "2023-04-01"
             fake_uri = f"{api_version}/Accounts/{self._account_sid}/Messages/{fake_sid}.json"
 
-            fake_date_created = fake.past_datetime()
-            fake_date_sent = fake.future_datetime()
-            fake_date_updated = fake.future_datetime()
+            now = datetime.now(timezone.utc)
+            fake_date_created = now
+            fake_date_sent = now
+            fake_date_updated = now
 
             return SmsResponseDto(
                 account_sid=self._account_sid,

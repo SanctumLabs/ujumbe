@@ -142,5 +142,27 @@ class SmsClientTestCase(unittest.TestCase):
         )
 
 
+@pytest.mark.unit
+class DisabledSmsClientTestCases(unittest.TestCase):
+    """SmsClient with enabled=False (the default) must work without Twilio credentials"""
+
+    def test_can_be_created_without_credentials_when_disabled(self):
+        sms_client = SmsClient(SmsClientParams(account_sid="", auth_token="", messaging_service_sid="", enabled=False))
+
+        self.assertIsNone(sms_client.twilio_client)
+
+    def test_returns_stub_response_without_calling_twilio_when_disabled(self):
+        sms_client = SmsClient(SmsClientParams(account_sid="", auth_token="", messaging_service_sid="", enabled=False))
+        sms = Sms(recipient=PhoneNumber(value="+254700000000"), message=Message(value=fake.text()))
+
+        response = sms_client.send(sms)
+
+        self.assertEqual("sent", response.status)
+        self.assertEqual(sms.recipient.value, response.to)
+        self.assertEqual(sms.message.value, response.body)
+        self.assertTrue(response.sid)
+        self.assertLessEqual(response.date_created, response.date_sent)
+
+
 if __name__ == '__main__':
     unittest.main()
