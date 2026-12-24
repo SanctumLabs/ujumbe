@@ -4,7 +4,7 @@ lifetime
 """
 from functools import lru_cache
 from typing import Optional, AnyStr
-from pydantic import BaseSettings
+from pydantic import BaseSettings, validator
 
 from dotenv import load_dotenv
 
@@ -57,7 +57,20 @@ class DatabaseSettings(BaseSettings):
     db_driver: str = "psycopg2"
     db_logging_enabled: bool = False
     db_log_level: str = "INFO"
-    db_url: Optional[str] = f'{db_dialect}://{db_username}:{db_password}@{db_host}:{db_port}/{db_name}'
+    db_url: Optional[str] = None
+
+    @validator("db_url", always=True)
+    def build_db_url(cls, value: Optional[str], values: dict) -> str:  # pylint: disable=no-self-argument
+        """
+        Builds the database URL from the other database settings (which may come from environment variables) unless
+        DB_URL is set explicitly
+        """
+        if value:
+            return value
+        return (
+            f"{values['db_dialect']}+{values['db_driver']}://{values['db_username']}:{values['db_password']}"
+            f"@{values['db_host']}:{values['db_port']}/{values['db_name']}"
+        )
 
 
 # pylint: disable=too-few-public-methods

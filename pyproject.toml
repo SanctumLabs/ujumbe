@@ -1,4 +1,5 @@
 [tool.poetry]
+package-mode = false
 name = "ujumbe"
 version = "1.0.0"
 description = ""
@@ -42,13 +43,14 @@ locust = "^2.15.0"
 faker = "^17.5.0"
 testcontainers-postgres = "^0.0.1rc1"
 testcontainers-kafka = "^0.0.1rc1"
+docker = "^7.1.0"
 
 # Pytest Options
 [tool.pytest.ini_options]
 addopts = [
     "--import-mode=importlib",
 ]
-pythonpath = "app"
+pythonpath = "."
 norecursedirs = "tmp"
 testpaths = "tests"
 filterwarnings = [ "ignore::DeprecationWarning" ]
@@ -61,3 +63,36 @@ markers = [
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+# Pylint options
+[tool.pylint.main]
+# generated protobuf modules
+ignore-patterns = [".*_pb2\\.py"]
+ignore-paths = ["app/app"]
+extension-pkg-allow-list = ["pydantic", "confluent_kafka"]
+
+[tool.pylint.typecheck]
+# members of generated protobuf modules cannot be inferred statically
+generated-members = ["events\\..*", "sms_data\\..*"]
+
+[tool.pylint.basic]
+good-names = ["i", "j", "k", "e", "m", "p", "pk", "_"]
+
+[tool.pylint.format]
+max-line-length = 120
+
+[tool.pylint."messages control"]
+disable = [
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "too-few-public-methods",
+    "duplicate-code",
+    "fixme",
+    "too-many-instance-attributes",
+    "wrong-import-order",
+    "use-dict-literal",
+    "arguments-renamed",
+    # dependency_injector is a C extension; its members are resolved at runtime
+    "c-extension-no-member",
+]
