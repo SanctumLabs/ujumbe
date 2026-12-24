@@ -175,7 +175,7 @@ services:
             - "8081:8081"
         environment:
             SCHEMA_REGISTRY_HOST_NAME: ujumbe-kafka-schema-registry
-            SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: 'ujumbe-kafka-broker1:29091'
+            SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: 'ujumbe-kafka-broker1:19091'
             SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
 
     kafka-ui:
@@ -185,7 +185,7 @@ services:
             - kafka
         environment:
             KAFKA_CLUSTERS_0_NAME: ujumbe-kafka-cluster
-            KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: ujumbe-kafka-broker1:29091
+            KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: ujumbe-kafka-broker1:19091
             KAFKA_CLUSTERS_0_JMXPORT: 9999
             KAFKA_CLUSTERS_0_SCHEMAREGISTRY: "http://ujumbe-kafka-schema-registry:8081"
         depends_on:
