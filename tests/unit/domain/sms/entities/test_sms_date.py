@@ -42,6 +42,15 @@ class SmsDateTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             SmsDate(date_created=date_created, date_sent=date_sent, date_updated=date_updated)
 
+    def test_sms_date_without_send_date_can_be_created(self):
+        """A message that has not been sent yet has no send date"""
+        date_created = fake.past_datetime()
+
+        sms_date = SmsDate(date_created=date_created, date_updated=date_created, date_sent=None)
+
+        self.assertIsNone(sms_date.date_sent)
+        self.assertEqual(date_created, sms_date.date_created)
+
 
 if __name__ == '__main__':
     unittest.main()
