@@ -89,6 +89,38 @@ class UjumbeSmsServiceTestCase(unittest.TestCase):
 
         self.mock_sms_client.send.assert_called_with(mock_sms)
 
+    def test_returns_sms_response_for_queued_provider_response_without_send_date(self):
+        """A newly created message comes back queued, with no send date and no price yet. It must still map"""
+        recipient_phone = "+254700000000"
+        message_text = fake.text()
+        date_created = fake.past_datetime()
+
+        mock_sms = Sms(
+            recipient=PhoneNumber(value=recipient_phone),
+            message=Message(value=message_text),
+            status=SmsDeliveryStatus.PENDING
+        )
+
+        queued_response = SmsResponseDto(account_sid=fake.uuid4(), api_version="2010-04-01",
+                                         body=message_text,
+                                         date_created=date_created, date_sent=None,
+                                         date_updated=date_created, direction="outbound-api",
+                                         error_code=None, error_message=None,
+                                         from_=None, messaging_service_sid=fake.uuid4(),
+                                         num_media="0", num_segments="1",
+                                         price=None, price_unit="USD", sid=fake.uuid4(), status="queued",
+                                         subresource_uris={"media": ""}, to=recipient_phone, uri="")
+
+        self.mock_sms_client.send.return_value = queued_response
+
+        actual = self.sms_service.send(sms=mock_sms)
+
+        self.assertEqual(SmsDeliveryStatus.QUEUED, actual.status)
+        self.assertIsNone(actual.sms_date.date_sent)
+        self.assertEqual(date_created, actual.sms_date.date_created)
+        self.assertIsNone(actual.price.amount)
+        self.assertEqual(queued_response.sid, actual.sid)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -5,6 +5,7 @@ Revises:
 Create Date: 2020-07-01 18:13:18.504487
 
 """
+from pathlib import Path
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.sql import text
@@ -24,7 +25,7 @@ def upgrade():
     bind = op.get_bind()
     session = Session(bind=bind)
 
-    with open("migrations/sql/audit_log.sql") as f:
+    with open(Path(__file__).resolve().parents[1] / "sql" / "audit_log.sql", encoding="utf-8") as f:
         sql = f.read()
         session.execute(text(sql))
 

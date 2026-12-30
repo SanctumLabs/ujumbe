@@ -5,6 +5,7 @@ from faker import Faker
 import pytest
 
 from app.domain.entities.sms_response import SmsResponse
+from app.domain.entities.sms_date import SmsDate
 from app.database.models.sms_model import Sms as SmsModel
 from app.database.models.sms_response_model import SmsResponse as SmsResponseModel
 from app.domain.entities.sms_status import SmsDeliveryStatus
@@ -45,6 +46,33 @@ class SmsResponseIntegrationTestCases(BaseIntegrationTestCases):
         sms_response = create_mock_sms_response(sms_identifier=sms.identifier)
 
         self.sms_response_repository.add(sms_response)
+
+    def test_persists_and_reads_back_an_sms_response_without_send_date(self):
+        """A queued provider response has no send date yet and must still be persisted"""
+        with self.client.session_factory() as session:
+            sms = SmsModel(
+                sender="+254722222222",
+                recipient="+254733333333",
+                message=fake.text()
+            )
+            session.add(sms)
+            session.commit()
+            session.refresh(sms)
+            session.close()
+
+        mock_response = create_mock_sms_response(sms_identifier=sms.identifier)
+        sms_response = replace(
+            mock_response,
+            sms_date=SmsDate(date_created=mock_response.sms_date.date_created,
+                             date_updated=mock_response.sms_date.date_updated,
+                             date_sent=None)
+        )
+
+        self.sms_response_repository.add(sms_response)
+
+        actual = self.sms_response_repository.get_by_id(sms_response.id.value)
+        self.assertIsNone(actual.sms_date.date_sent)
+        self.assertEqual(sms_response.sid, actual.sid)
 
     def test_fails_to_persist_duplicate_valid_sms_response(self):
         """Test that 2 valid duplicate SMS Responses can not be persisted"""

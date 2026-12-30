@@ -21,7 +21,7 @@ class SmsReceivedProducerTestCases(unittest.TestCase):
         self.sms_received_producer = SmsReceivedProducer(topic=self.topic, kafka_producer=self.mock_kafka_producer)
 
     def test_throws_exception_when_there_is_an_error_producing_message(self):
-        """Should throw exception if kafka client fails to produce message"""
+        """Should retry 3 times then re-raise if kafka client fails to produce message"""
         sender_phone = "+254700000000"
         sender = PhoneNumber(value=sender_phone)
         recipient_phone = "+254700000000"
@@ -41,8 +41,7 @@ class SmsReceivedProducerTestCases(unittest.TestCase):
         with self.assertRaises(Exception):
             self.sms_received_producer.publish_message(mock_sms)
 
-        self.mock_kafka_producer.produce.assert_called()
-        self.mock_kafka_producer.produce.assert_called_once()
+        self.assertEqual(3, self.mock_kafka_producer.produce.call_count)
 
     def test_successfully_publishes_message(self):
         """Should successfully produce message with Kafka client. No exception is thrown"""

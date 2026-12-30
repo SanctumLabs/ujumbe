@@ -26,8 +26,8 @@ class TimestampColumnsMixin:
     Contains timestamp fields for a record
     """
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)  # pylint: disable=not-callable
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())  # pylint: disable=not-callable
 
 
 class SoftDeleteMixin:
@@ -55,7 +55,7 @@ class TableNameMixin:
     """
 
     @declared_attr
-    def __tablename__(cls):
+    def __tablename__(cls):  # pylint: disable=no-self-argument
         """
         Table names are snake_case_plural - e.g. user_roles
         Returns: table name
@@ -86,9 +86,8 @@ class BaseModel(
         """
         if hasattr(cls, "id"):
             return cls.id
-        elif hasattr(cls, "identifier"):
+        if hasattr(cls, "identifier"):
             return cls.identifier
-        elif hasattr(cls, "uuid"):
+        if hasattr(cls, "uuid"):
             return cls.uuid
-        else:
-            raise Exception("Class does not have pk (primary key) defined")
+        raise AttributeError("Class does not have pk (primary key) defined")

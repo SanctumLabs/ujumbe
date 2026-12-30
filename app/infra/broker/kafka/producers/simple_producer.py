@@ -19,7 +19,7 @@ class KafkaSimpleProducer(KafkaProducer):
         super().__init__(params)
         self._producer = Producer(self.conf)
 
-    def produce(self,
+    def produce(self,  # pylint: disable=arguments-differ
                 message: ProducerMessage,
                 serializer: Optional[Serializer] = None,
                 report_callback: Optional[DeliverReportHandler] = None):

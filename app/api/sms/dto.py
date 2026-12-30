@@ -16,7 +16,7 @@ class SmsRequestDto(BaseModel):
     message: str
 
     @validator("message")
-    def message_must_be_valid(cls, m: str):
+    def message_must_be_valid(cls, m: str):  # pylint: disable=no-self-argument
         """
         Validates message
         """
@@ -42,7 +42,7 @@ class BulkSmsRequestDto(BaseModel):
     message: str
 
     @validator("message")
-    def message_must_be_valid(cls, m: str):
+    def message_must_be_valid(cls, m: str):  # pylint: disable=no-self-argument
         """
         Validates message
         """

@@ -81,5 +81,4 @@ class KafkaConsumerConfig:
     def topics(self) -> Union[str, List[str]]:
         if isinstance(self.topic, str):
             return [self.topic]
-        else:
-            return self.topic
+        return self.topic

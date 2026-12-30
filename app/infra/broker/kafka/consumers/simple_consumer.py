@@ -5,24 +5,16 @@ from typing import List, Optional
 from confluent_kafka import Consumer, OFFSET_BEGINNING, TopicPartition, Message
 from app.infra.logger import log as logging
 from . import KafkaConsumer
-from ..config import KafkaConsumerConfig
 
 
 class KafkaSimpleConsumer(KafkaConsumer):
-    def __init__(self, params: KafkaConsumerConfig):
-        """
-        Creates an instance of a Kafka consumer
-        Args:
-            params: KafkaConsumerParams to initialize a Kafka Consumer
-        """
-        super().__init__(params)
-
     def consume(self, timeout: Optional[float] = 1.0) -> Optional[Message]:
         try:
             message = self._consumer.poll(timeout=timeout)
+            self._last_record = message
             return message
         except Exception as exc:
-            logging.error(f"failed to consume messages", exc)
+            logging.error("failed to consume messages", exc)
             raise exc
 
     @staticmethod
