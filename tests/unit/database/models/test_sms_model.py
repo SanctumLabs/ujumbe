@@ -1,6 +1,7 @@
 import unittest
 import pytest
 from faker import Faker
+from sqlalchemy.exc import IntegrityError
 from app.database.models.sms_model import Sms
 from . import BaseModelTestCases
 
@@ -94,6 +95,32 @@ class SmsModelTestCases(BaseModelTestCases):
 
             with self.assertRaises(Exception):
                 session.commit()
+
+
+    def test_duplicate_senderless_sms_is_rejected(self):
+        """Test that two SMSes with no sender, the same recipient and the same message are rejected"""
+        with self.session() as session:
+            recipient_phone = "+254711111111"
+            message = fake.text()
+
+            session.add(Sms(sender=None, recipient=recipient_phone, message=message))
+            session.commit()
+
+            session.add(Sms(sender=None, recipient=recipient_phone, message=message))
+            with self.assertRaises(IntegrityError):
+                session.commit()
+
+    def test_senderless_and_sender_sms_with_same_content_can_be_persisted(self):
+        """Test that the senderless index doesn't reject an SMS that has a sender"""
+        with self.session() as session:
+            recipient_phone = "+254711111111"
+            message = fake.text()
+
+            session.add(Sms(sender=None, recipient=recipient_phone, message=message))
+            session.add(Sms(sender="+254700000000", recipient=recipient_phone, message=message))
+            session.commit()
+
+            self.assertEqual(2, session.query(Sms).filter_by(recipient=recipient_phone).count())
 
 
 if __name__ == '__main__':

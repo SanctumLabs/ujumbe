@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Dict, Union, Optional
 from datetime import datetime
 
-from sqlalchemy import Column, String, Enum, UniqueConstraint
+from sqlalchemy import Column, String, Enum, UniqueConstraint, Index, text
 from sqlalchemy.orm import Mapped, relationship
 
 from app.domain.entities.sms_status import SmsDeliveryStatus
@@ -26,8 +26,17 @@ class Sms(BaseModel):
             "message",
             name="sms_sender_recipient_message_constraint",
         ),
+        # NULLs are distinct in the constraint above, so senderless SMS need their own index.
+        Index(
+            "sms_recipient_message_without_sender_key",
+            "recipient",
+            "message",
+            unique=True,
+            postgresql_where=text("sender IS NULL"),
+            sqlite_where=text("sender IS NULL"),
+        ),
     )
-    sender = Column(String, name="sender", nullable=False)
+    sender = Column(String, name="sender", nullable=True)
     recipient = Column(String, name="recipient", nullable=False)
     message = Column(String, name="message", nullable=False)
     status = Column(
