@@ -95,7 +95,7 @@ class SmsClient:
                 )
             except Exception as e:
                 logger.error(f"{self.name}> Failed to send sms {sms} with error {e}", e)
-                raise SmsClientException(f"Failed to send sms message {sms} with exception: {e}")
+                raise SmsClientException(f"Failed to send sms message {sms} with exception: {e}") from e
         else:
             logger.info(f"{self.name}> client has been disabled. Not sending sms {sms}")
 
