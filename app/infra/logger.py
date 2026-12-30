@@ -13,9 +13,7 @@ from loguru import logger as log
 # info log configurations
 log.add(
     sink="logs/info.log" if os.environ.get("ENVIRONMENT") == "local" else sys.stdout,
-    backtrace=True
-    if os.environ.get("ENVIRONMENT", "development") == "development"
-    else False,
+    backtrace=os.environ.get("ENVIRONMENT", "development") == "development",
     colorize=True,
     format="<green>{time}</green> <level>{message}</level>",
     enqueue=True,
@@ -25,9 +23,7 @@ log.add(
 # error logs
 log.add(
     sink="logs/error.log" if os.environ.get("ENVIRONMENT") == "local" else sys.stdout,
-    backtrace=True
-    if os.environ.get("ENVIRONMENT", "development") == "development"
-    else False,
+    backtrace=os.environ.get("ENVIRONMENT", "development") == "development",
     colorize=True,
     format="<green>{time}</green> <level>{message}</level>",
     enqueue=True,
@@ -37,9 +33,7 @@ log.add(
 # debug logs
 log.add(
     sink="logs/debug.log" if os.environ.get("ENVIRONMENT") == "local" else sys.stdout,
-    backtrace=True
-    if os.environ.get("ENVIRONMENT", "development") == "development"
-    else False,
+    backtrace=os.environ.get("ENVIRONMENT", "development") == "development",
     colorize=True,
     format="<green>{time}</green> <level>{message}</level>",
     enqueue=True,
@@ -49,9 +43,7 @@ log.add(
 # warning logs
 log.add(
     sink="logs/warn.log" if os.environ.get("ENVIRONMENT") == "local" else sys.stdout,
-    backtrace=True
-    if os.environ.get("ENVIRONMENT", "development") == "development"
-    else False,
+    backtrace=os.environ.get("ENVIRONMENT", "development") == "development",
     colorize=True,
     format="<green>{time}</green> <level>{message}</level>",
     enqueue=True,
@@ -63,9 +55,7 @@ log.add(
     sink="logs/critical.log"
     if os.environ.get("ENVIRONMENT") == "local"
     else sys.stdout,
-    backtrace=True
-    if os.environ.get("ENVIRONMENT", "development") == "development"
-    else False,
+    backtrace=os.environ.get("ENVIRONMENT", "development") == "development",
     colorize=True,
     format="<green>{time}</green> <level>{message}</level>",
     enqueue=True,
@@ -75,9 +65,7 @@ log.add(
 # trace logs
 log.add(
     sink="logs/trace.log" if os.environ.get("ENVIRONMENT") == "local" else sys.stdout,
-    backtrace=True
-    if os.environ.get("ENVIRONMENT", "development") == "development"
-    else False,
+    backtrace=os.environ.get("ENVIRONMENT", "development") == "development",
     colorize=True,
     format="<green>{time}</green> <level>{message}</level>",
     enqueue=True,
