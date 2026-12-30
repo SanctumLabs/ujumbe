@@ -64,7 +64,14 @@ class SmsSubmittedConsumer(Consumer):
             raise e
 
     def commit(self, message: Optional[Any] = None, *args, **kwargs) -> Any:
-        return self.kafka_consumer.commit(message or self.message, args, kwargs)
+        """
+        Commits the offset of the last record consumed. `message` is ignored: self.message is the deserialized event,
+        which cannot be committed; the Kafka consumer tracks the record it polled.
+        """
+        return self.kafka_consumer.commit()
 
     def commit_async(self, message: Optional[Any] = None, *args, **kwargs) -> Any:
-        return self.kafka_consumer.commit_async(message or self.message, args, kwargs)
+        """
+        Asynchronously commits the offset of the last record consumed. See commit
+        """
+        return self.kafka_consumer.commit_async()

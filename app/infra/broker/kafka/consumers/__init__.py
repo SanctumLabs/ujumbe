@@ -25,8 +25,12 @@ class KafkaConsumer(metaclass=ABCMeta):
             "bootstrap.servers": config.bootstrap_servers,
             "group.id": config.group_id,
             "client.id": config.client_id or socket.gethostname(),
-            'auto.offset.reset': config.auto_offset_reset
+            'auto.offset.reset': config.auto_offset_reset,
+            # offsets are committed explicitly with commit() once a message has been processed
+            "enable.auto.commit": False,
         }
+        # last record polled from the broker, committed by commit() when no message is given
+        self._last_record: Optional[Message] = None
 
         if security_config:
             if security_config.security_protocol:
@@ -49,43 +53,41 @@ class KafkaConsumer(metaclass=ABCMeta):
         """
         raise NotImplementedError("Not Yet Implemented")
 
-    # pylint: disable-next=keyword-arg-before-vararg
-    def commit(self, message: Optional[Message] = None, *args, **kwargs) -> Optional[List[TopicPartition]]:
+    def commit(self, message: Optional[Message] = None, asynchronous: bool = False) -> Optional[List[TopicPartition]]:
         """
         Convenience method to commit a message once done processing
         Args:
-            message (Optional[Message]): Message to commit
-            *args: Optional arguments
-                asynchronous: If true, asynchronously commit, returning None immediately. If False, the commit() call
-                will block until the commit succeeds or fails and the committed offsets will be returned (on success).
-                Note that specific partitions may have failed and the .err field of each partition should be checked for
-                success.
-            **kwargs: Key word arguments
+            message (Optional[Message]): Kafka record to commit. Defaults to the last record polled by this consumer
+            asynchronous (bool): If true, asynchronously commit, returning None immediately. If False, the commit()
+                call will block until the commit succeeds or fails and the committed offsets will be returned (on
+                success). Note that specific partitions may have failed and the .err field of each partition should be
+                checked for success.
 
         Returns:
             List of topic + partitions + offsets to commit.
         Raises:
             KafkaError if there is a failure or RuntimeException if called on a closed consumer
         """
+        message = message or self._last_record
+        if message is None:
+            return None
         try:
-            return self._consumer.commit(message, args, kwargs)
+            return self._consumer.commit(message=message, asynchronous=asynchronous)
         except Exception as exc:
             logger.error(f"{self.name}> Failed to commit message {message}. {exc}")
             raise exc
 
-    # pylint: disable-next=keyword-arg-before-vararg
-    def commit_async(self, message: Optional[Message] = None, *args, **kwargs) -> None:
+    def commit_async(self, message: Optional[Message] = None) -> None:
         """
         Convenience method to asynchronously commit a message once done processing
         Args:
-            message: Message to commit
-            **kwargs:
+            message: Kafka record to commit. Defaults to the last record polled by this consumer
 
         Returns:
             None
         """
         try:
-            return self.commit(message, asynchronous=True, args=args, kwargs=kwargs)
+            return self.commit(message, asynchronous=True)
         except Exception as exc:
             logger.error(f"{self.name}> Failed to asynchronously commit message {message}. {exc}")
             raise exc

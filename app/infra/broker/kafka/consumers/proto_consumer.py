@@ -31,6 +31,7 @@ class KafkaProtoConsumer(KafkaConsumer):
         """
         try:
             message = self._consumer.poll(timeout=timeout)
+            self._last_record = message
             if message:
                 logger.info(f"{self.name} consumed message from topic {message.topic()}, key = {message.key()}")
                 msg = self.deserializer.deserialize_message(message)

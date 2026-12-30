@@ -97,6 +97,15 @@ class SmsReceivedConsumerTestCases(unittest.TestCase):
         self.mock_kafka_consumer.close.assert_called()
         self.mock_kafka_consumer.close.assert_called_once()
 
+    def test_commit_delegates_to_kafka_consumer_without_the_deserialized_event(self):
+        """commit() must not hand the deserialized protobuf event to the Kafka client"""
+        self.mock_kafka_consumer.consume.return_value = None
+        consumer = SmsReceivedConsumer(kafka_consumer=self.mock_kafka_consumer)
+
+        consumer.commit()
+
+        self.mock_kafka_consumer.commit.assert_called_once_with()
+
 
 if __name__ == '__main__':
     unittest.main()
