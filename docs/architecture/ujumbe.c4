@@ -1,0 +1,72 @@
+// ujumbe's structure. Exported to docs/diagrams/ by `make diagrams`; see DIAGRAMS.md in this folder.
+// Draw what is on develop: a FastAPI app and two Kafka consumer workers. Nothing consumes SmsSent, so it is left out.
+
+specification {
+  element person {
+    style {
+      shape person
+    }
+  }
+  element component
+  element queue {
+    style {
+      shape queue
+    }
+  }
+  element database {
+    style {
+      shape storage
+    }
+  }
+  element external {
+    style {
+      color secondary
+    }
+  }
+}
+
+model {
+  caller = person 'Calling service' {
+    description 'Asks for an SMS to be sent: recipient, message and an optional sender'
+  }
+
+  api = component 'HTTP API' {
+    technology 'FastAPI'
+    description 'POST /api/v1/sms/: validates, builds an Sms entity, publishes SmsReceived and answers at once'
+  }
+  received = component 'sms_received worker' {
+    technology 'Kafka consumer'
+    description 'Stores the SMS, then publishes SmsSubmitted. Commits its offset only after both'
+  }
+  submitted = component 'sms_submitted worker' {
+    technology 'Kafka consumer'
+    description 'Sends the SMS through the provider client, stores the reply, publishes SmsSent'
+  }
+
+  kafka = queue 'Kafka + schema registry' {
+    description 'Protobuf events: SmsReceived, SmsSubmitted, SmsSent'
+  }
+  db = database 'PostgreSQL' {
+    description 'sms and sms_responses tables, Alembic migrations, trigger-written audit schema'
+  }
+  twilio = external 'Twilio' {
+    description 'Sends from the given number, or from a Messaging Service when there is none. A stub stands in when Twilio is off'
+  }
+
+  caller -> api 'POST /api/v1/sms/'
+  api -> kafka 'SmsReceived'
+  kafka -> received 'SmsReceived'
+  received -> db 'stores the sms row'
+  received -> kafka 'SmsSubmitted'
+  kafka -> submitted 'SmsSubmitted'
+  submitted -> twilio 'messages.create'
+  submitted -> db 'stores the provider reply'
+}
+
+views {
+  view index {
+    title 'ujumbe: an SMS gateway'
+    include *
+    autoLayout TopBottom
+  }
+}

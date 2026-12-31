@@ -14,3 +14,6 @@ coverage/
 logs
 .coverage.*
 :memory
+
+# Archify skill, restored by `make diagrams-tools`
+/.claude/skills/archify

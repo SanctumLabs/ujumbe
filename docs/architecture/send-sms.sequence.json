@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "ujumbe: sending one SMS",
+    "locale": "en",
+    "output": "docs/diagrams/send-sms.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/SanctumLabs/ujumbe",
+      "provider": "github",
+      "revision": "0a820f623cd502a3d9addffd1f51eee24f0330fd"
+    },
+    "legend": {
+      "entries": {
+        "dashed": {
+          "label": "only when that case applies"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "frontend",
+      "label": "Calling service",
+      "sublabel": "no auth on the API",
+      "sources": [
+        {
+          "path": "app/api/sms/dto.py",
+          "line": 9,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "HTTP API",
+      "sublabel": "FastAPI",
+      "sources": [
+        {
+          "path": "app/api/sms/routes.py",
+          "line": 16,
+          "end_line": 51
+        }
+      ]
+    },
+    {
+      "id": "kafka",
+      "type": "messagebus",
+      "label": "Kafka",
+      "sublabel": "protobuf events",
+      "sources": [
+        {
+          "path": "app/infra/broker/kafka/consumers/__init__.py",
+          "line": 20,
+          "end_line": 43
+        }
+      ]
+    },
+    {
+      "id": "recv",
+      "type": "backend",
+      "label": "sms_received",
+      "sublabel": "worker: stores",
+      "sources": [
+        {
+          "path": "app/workers/consumers/sms_received/__main__.py",
+          "line": 17,
+          "end_line": 44
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "sms, sms_responses",
+      "sources": [
+        {
+          "path": "app/database/models/sms_model.py",
+          "line": 17,
+          "end_line": 47
+        }
+      ]
+    },
+    {
+      "id": "sub",
+      "type": "backend",
+      "label": "sms_submitted",
+      "sublabel": "worker: sends",
+      "sources": [
+        {
+          "path": "app/workers/consumers/sms_submitted/__main__.py",
+          "line": 13,
+          "end_line": 43
+        }
+      ]
+    },
+    {
+      "id": "twilio",
+      "type": "external",
+      "label": "Twilio",
+      "sublabel": "or a stub when off",
+      "sources": [
+        {
+          "path": "app/infra/sms/sms_client.py",
+          "line": 45,
+          "end_line": 137
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 160,
+      "to": 300,
+      "label": "Request"
+    },
+    {
+      "from": 310,
+      "to": 470,
+      "label": "Store (sms_received)"
+    },
+    {
+      "from": 480,
+      "to": 700,
+      "label": "Send (sms_submitted)"
+    }
+  ],
+  "messages": [
+    {
+      "id": "post",
+      "from": "caller",
+      "to": "api",
+      "y": 180,
+      "label": "POST /api/v1/sms/ {recipient, message, sender?}",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "app/api/sms/routes.py",
+          "line": 16,
+          "end_line": 44
+        }
+      ]
+    },
+    {
+      "id": "pub1",
+      "from": "api",
+      "to": "kafka",
+      "y": 225,
+      "label": "SmsReceived",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "app/domain/sms/submit_sms.py",
+          "line": 16,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "ok",
+      "from": "api",
+      "to": "caller",
+      "y": 275,
+      "label": "200 \"Sms sent out successfully\"",
+      "variant": "return",
+      "note": "before anything is stored or sent",
+      "citations": [
+        {
+          "path": "app/api/sms/routes.py",
+          "line": 45,
+          "end_line": 47
+        }
+      ]
+    },
+    {
+      "id": "c1",
+      "from": "kafka",
+      "to": "recv",
+      "y": 330,
+      "label": "SmsReceived",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "app/workers/consumers/sms_received/__main__.py",
+          "line": 32,
+          "end_line": 36
+        }
+      ]
+    },
+    {
+      "id": "ins",
+      "from": "recv",
+      "to": "db",
+      "y": 375,
+      "label": "INSERT sms (status PENDING)",
+      "variant": "default",
+      "note": "same sender, recipient and text twice: rejected",
+      "citations": [
+        {
+          "path": "app/domain/sms/create_sms.py",
+          "line": 16,
+          "end_line": 28
+        }
+      ]
+    },
+    {
+      "id": "pub2",
+      "from": "recv",
+      "to": "kafka",
+      "y": 425,
+      "label": "SmsSubmitted, then commit the offset",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "app/workers/consumers/sms_received/__main__.py",
+          "line": 37,
+          "end_line": 41
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "from": "kafka",
+      "to": "sub",
+      "y": 500,
+      "label": "SmsSubmitted",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "app/workers/consumers/sms_submitted/__main__.py",
+          "line": 30,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "from": "sub",
+      "to": "twilio",
+      "y": 545,
+      "label": "messages.create (from_ or messaging_service_sid)",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "app/infra/sms/sms_client.py",
+          "line": 58,
+          "end_line": 75
+        }
+      ]
+    },
+    {
+      "id": "resp",
+      "from": "twilio",
+      "to": "sub",
+      "y": 590,
+      "label": "sid, status, price",
+      "variant": "return",
+      "citations": [
+        {
+          "path": "app/infra/sms/sms_client.py",
+          "line": 76,
+          "end_line": 93
+        }
+      ]
+    },
+    {
+      "id": "ins2",
+      "from": "sub",
+      "to": "db",
+      "y": 635,
+      "label": "INSERT sms_responses",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "app/domain/sms/send_sms.py",
+          "line": 16,
+          "end_line": 28
+        }
+      ]
+    },
+    {
+      "id": "pub3",
+      "from": "sub",
+      "to": "kafka",
+      "y": 680,
+      "label": "SmsSent, then commit (nothing reads SmsSent)",
+      "variant": "default",
+      "note": "an error anywhere: logged, not retried",
+      "citations": [
+        {
+          "path": "app/workers/consumers/sms_submitted/__main__.py",
+          "line": 36,
+          "end_line": 41
+        }
+      ]
+    }
+  ]
+}

@@ -15,3 +15,4 @@ Code inspected read-only on 2026-10-07; no product code was changed. Findings ar
 | [06-open-questions.md](06-open-questions.md) | Questions that need a human answer |
 | [07-issues-filed.md](07-issues-filed.md) | Index of GitHub issues created |
 | [08-pr-review.md](08-pr-review.md) | Review of PRs #74, #75, #11 and assessment of issues #67 to #73 |
+| [DIAGRAMS.md](DIAGRAMS.md) | The structure and send-flow diagrams behind the project page, and how to change them |

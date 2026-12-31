@@ -1,0 +1,27 @@
+name: Diagrams
+
+on:
+  push:
+    branches: [develop]
+    paths: ['docs/architecture/**', 'docs/diagrams/**', 'Makefile', 'skills-lock.json']
+  pull_request:
+    paths: ['docs/architecture/**', 'docs/diagrams/**', 'Makefile', 'skills-lock.json']
+
+permissions:
+  contents: read
+
+jobs:
+  diagrams:
+    name: Diagrams match their sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Archify sequences cite code at a pinned commit, which a shallow clone doesn't have.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore the Archify skill pinned in skills-lock.json
+        run: make diagrams-tools
+      - run: make diagrams-check
